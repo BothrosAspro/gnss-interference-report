@@ -5,12 +5,16 @@ Detection only: this script never transmits or plays any signal.
   --make-demo DIR       write synthetic test recordings (SigMF) into DIR
   --input FILE          analyze one recording (.sigmf-meta)
   --reference FILE      optional clean recording: adds power rise / INR
+  --out DIR             where report.md and plot.png go (default: output)
   --selftest            run the known-answer checks
 """
 import argparse
 from collections import Counter
 from pathlib import Path
 
+import matplotlib
+matplotlib.use("Agg")                        # draw to files only, no window
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import signal
 import sigmf
@@ -78,7 +82,7 @@ def write_sigmf(x, path, description):
         sigmf.LICENSE_KEY: "https://opensource.org/licenses/MIT",
     })
     meta.add_capture(0, metadata={sigmf.FREQUENCY_KEY: FC})
-    meta.tofile(str(Path(path).with_suffix(".sigmf-meta")))
+    meta.tofile(str(Path(path).with_suffix(".sigmf-meta")), overwrite=True)
 
 
 def make_demo(folder, ms=4, inr_db=20.0):
@@ -166,6 +170,44 @@ def analyze(x, fs, x_ref=None):
     return result
 
 
+# ---------------------------------------------------------------- output
+def plot(x, fs, fc, title, path):
+    """PSD of the first 1 ms block (relative to its floor) and spectrogram."""
+    n = int(fs * BLOCK_S)
+    f, p = psd_db(x[:n], fs)
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(8, 6.5))
+    a1.plot((fc + f) / 1e6, p - np.percentile(p, 10))
+    a1.axhline(THRESHOLDS["peak_db"], color="r", ls="--", lw=0.8, label="detection threshold")
+    a1.set(xlabel="Frequency (MHz)", ylabel="dB above floor", title=title)
+    a1.grid(alpha=0.3)
+    a1.legend(loc="lower center")
+    a2.specgram(x[:n], NFFT=128, Fs=fs / 1e6, Fc=fc / 1e6, noverlap=64, cmap="viridis")
+    a2.set(xlabel="Time (us)", ylabel="Frequency (MHz)", title="Spectrogram, first 1 ms")
+    fig.tight_layout()
+    fig.savefig(path, dpi=110)
+    plt.close(fig)
+
+
+def write_report(name, fs, fc, r, path):
+    """Markdown report: verdict, per-block classes, features, thresholds, plot."""
+    lines = [f"# Interference report: {name}", "",
+             f"- Center frequency: {fc / 1e6:.3f} MHz, sample rate {fs / 1e6:.3f} MHz",
+             f"- Blocks of 1 ms analyzed: {r['blocks']}",
+             f"- Classes per block: {dict(Counter(r['classes']))}",
+             f"- **Verdict: {r['verdict']}**", "",
+             "| Feature (median over blocks) | Value | Threshold |", "|---|---|---|"]
+    limits = {"peak_db": "> %.2f dB = detected" % THRESHOLDS["peak_db"],
+              "occupancy": "< %.2f = narrowband" % THRESHOLDS["narrow_max"],
+              "sweep": "> %.2f = chirp" % THRESHOLDS["sweep"], "sweep_rate_mhz_us": "-"}
+    lines += [f"| {k} | {v:.3f} | {limits[k]} |" for k, v in r["features"].items()]
+    if "inr_db" in r:
+        lines += ["", f"With clean reference: power rise {r['power_rise_db']:+.2f} dB, "
+                      f"INR {r['inr_db']:.2f} dB"]
+    lines += ["", "Detection only: this tool never transmits. Thresholds are example values.",
+              "", "![PSD and spectrogram](plot.png)", ""]
+    Path(path).write_text("\n".join(lines), encoding="utf-8")
+
+
 # ---------------------------------------------------------------- checks
 def selftest():
     """Known-answer checks. Returns True if all pass."""
@@ -205,6 +247,7 @@ def main():
     parser.add_argument("--make-demo", metavar="DIR")
     parser.add_argument("--input", help=".sigmf-meta file to analyze")
     parser.add_argument("--reference", help="clean .sigmf-meta (optional)")
+    parser.add_argument("--out", default="output", help="folder for report.md and plot.png")
     parser.add_argument("--selftest", action="store_true")
     args = parser.parse_args()
 
@@ -220,8 +263,12 @@ def main():
             if fs_ref != fs:
                 parser.error("input and reference have different sample rates")
         r = analyze(x, fs, x_ref)
-        print(Path(args.input).stem, r["verdict"], r["features"],
-              {k: r[k] for k in ("power_rise_db", "inr_db") if k in r})
+        name = Path(args.input).name.replace(".sigmf-meta", "")
+        out = Path(args.out)
+        out.mkdir(parents=True, exist_ok=True)
+        plot(x, fs, fc, name, out / "plot.png")
+        write_report(name, fs, fc, r, out / "report.md")
+        print(f"{name}: {r['verdict']} -> {out / 'report.md'}")
 
 
 if __name__ == "__main__":

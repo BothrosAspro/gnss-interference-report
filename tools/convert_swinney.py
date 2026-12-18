@@ -54,7 +54,7 @@ def convert(zf, member, out_dir, cls):
     )
     # Center frequency is not stored in the dataset: samples are complex baseband.
     meta.add_capture(0)
-    meta.tofile(str(stem.with_suffix(".sigmf-meta")))
+    meta.tofile(str(stem.with_suffix(".sigmf-meta")), overwrite=True)
     return stem
 
 
