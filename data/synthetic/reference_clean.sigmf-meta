@@ -1,0 +1,19 @@
+{
+    "global": {
+        "core:datatype": "cf32_le",
+        "core:description": "clean noise (reference)",
+        "core:license": "https://opensource.org/licenses/MIT",
+        "core:num_channels": 1,
+        "core:offset": 0,
+        "core:sample_rate": 16368000.0,
+        "core:sha512": "d65d2cc78b5966d6d9eb52160cfb3a790c6dd872c6ab703c8763c5f7af351a788d18615741c20c9ff9c68b5e49c1da58d8f87ad088e3f1ef95c5edeb42331d1b",
+        "core:version": "1.2.6"
+    },
+    "captures": [
+        {
+            "core:frequency": 1575420000.0,
+            "core:sample_start": 0
+        }
+    ],
+    "annotations": []
+}

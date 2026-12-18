@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.cache/
+output/
+*.pyc
+# private notes for the author, never published
+docs_private/

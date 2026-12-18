@@ -1,0 +1,18 @@
+{
+    "global": {
+        "core:datatype": "cf32_le",
+        "core:description": "class=SingleChirp; source file Raw_IQ_Dataset/Training/SingleChirp/Training_raw_1005.mat; Swinney & Woods (2021), Raw IQ dataset for GNSS GPS jamming signal classification, Zenodo, doi:10.5281/zenodo.4629685",
+        "core:license": "https://creativecommons.org/licenses/by/4.0/",
+        "core:num_channels": 1,
+        "core:offset": 0,
+        "core:sample_rate": 16368000.0,
+        "core:sha512": "0208ea59d75932e7051d1309081ea30041305c4f3d069e3d2520cf48ab9f5619fabaf3e981f385d361523b25363973625c6cdba71f8917dd4b27c849e0cfaa26",
+        "core:version": "1.2.6"
+    },
+    "captures": [
+        {
+            "core:sample_start": 0
+        }
+    ],
+    "annotations": []
+}

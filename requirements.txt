@@ -1,0 +1,6 @@
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.7
+sigmf>=1.2
+# only for tools/convert_swinney.py remote mode:
+remotezip>=0.12

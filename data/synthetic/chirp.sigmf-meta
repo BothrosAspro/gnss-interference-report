@@ -1,0 +1,19 @@
+{
+    "global": {
+        "core:datatype": "cf32_le",
+        "core:description": "synthetic chirp interference, INR 20 dB",
+        "core:license": "https://opensource.org/licenses/MIT",
+        "core:num_channels": 1,
+        "core:offset": 0,
+        "core:sample_rate": 16368000.0,
+        "core:sha512": "584f8bff16649c25bbc6b9e85c3a2b320c744f748a19bf938ac0bad8ed6045b93b1f84270d8575ff2fc000373f0c7e1639dbacf2469835ea704f1d861e88ef3f",
+        "core:version": "1.2.6"
+    },
+    "captures": [
+        {
+            "core:frequency": 1575420000.0,
+            "core:sample_start": 0
+        }
+    ],
+    "annotations": []
+}

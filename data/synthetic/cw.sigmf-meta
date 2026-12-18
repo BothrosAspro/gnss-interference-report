@@ -1,0 +1,19 @@
+{
+    "global": {
+        "core:datatype": "cf32_le",
+        "core:description": "synthetic cw interference, INR 20 dB",
+        "core:license": "https://opensource.org/licenses/MIT",
+        "core:num_channels": 1,
+        "core:offset": 0,
+        "core:sample_rate": 16368000.0,
+        "core:sha512": "39a95df24f1902d57229507109780f5cea47182db29c2103a8b8e64a1d384ed3303121a21ae8e0d42719b74b1b7ff8161b88f93148d450a8ee5cace960f47d5d",
+        "core:version": "1.2.6"
+    },
+    "captures": [
+        {
+            "core:frequency": 1575420000.0,
+            "core:sample_start": 0
+        }
+    ],
+    "annotations": []
+}
